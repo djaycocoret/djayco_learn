@@ -10,25 +10,23 @@
 
 namespace djayco_learn {
     class Linear_regression {
-        private:
-            std::string name;
-            double alpha;
+        protected:
             int max_iterations;
             int dimensions;
-        protected:
+            double alpha;
+            std::string name;
             Eigen::VectorXd weight;
             bool trained;
         public:
             Linear_regression(double alpha, int max_iterations, int dimensions)
                 :name("Linear regression"), alpha(alpha), trained(false), max_iterations(max_iterations)
             , dimensions(dimensions + 1) {
-                    this->init_params(this->dimensions);
+                    this->weight = Eigen::VectorXd::Zero(this->dimensions) * 0.01;
                 }
 
             std::string return_string() const;
 
             void init_params(int dimensions);
-
 
             virtual Eigen::MatrixXd predict(const Eigen::MatrixXd& x) const {
                 if (!trained) {
@@ -45,11 +43,14 @@ namespace djayco_learn {
                 return y_pred;
             }
 
+            virtual Eigen::MatrixXd calc_grad_weights(const Eigen::MatrixXd& x_with_bias, const Eigen::VectorXd& y) const {
+                Eigen::MatrixXd grad = x_with_bias.transpose() * ((x_with_bias * weight) - y) / static_cast<double>(x_with_bias.rows());
+                return grad;
+            }
+
             Eigen::MatrixXd add_bias_column(const Eigen::MatrixXd& x) const;
 
             void fit(const Eigen::MatrixXd& x, const Eigen::VectorXd& y, int iterations);
-
-            Eigen::MatrixXd calc_grad_weights(const Eigen::MatrixXd& x, const Eigen::VectorXd& y) const;
 
             double get_alpha() const;
 
@@ -58,10 +59,6 @@ namespace djayco_learn {
             void print_params() const;
 
     };
-
-
-
-
 
     inline std::string Linear_regression::return_string() const {
         return name + " " + std::to_string(trained);
@@ -83,12 +80,6 @@ namespace djayco_learn {
         trained = true;
     }
 
-
-    inline Eigen::MatrixXd Linear_regression::calc_grad_weights(const Eigen::MatrixXd& x_with_bias, const Eigen::VectorXd& y) const {
-        Eigen::MatrixXd grad = x_with_bias.transpose() * ((x_with_bias * weight) - y) / static_cast<double>(x_with_bias.rows());
-        return grad;
-    }
-
     inline double Linear_regression::get_alpha() const {
         return alpha;
     }
@@ -98,14 +89,9 @@ namespace djayco_learn {
     }
 
     inline void Linear_regression::print_params() const {
-        std::cout << "Weights (x_0 bias):" << std::endl;
+        std::cout << "Weights (x_0=bias):" << std::endl;
         std::cout << weight.transpose() << std::endl;
     }
-
-    inline void Linear_regression::init_params(int dimensions) {
-        this->weight = Eigen::VectorXd::Random(dimensions);
-    }
-
 }
 
 #endif // end LINEAR_REGRESSION_H_

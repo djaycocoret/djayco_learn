@@ -1,4 +1,4 @@
-#include "linear-regression.h"
+#include "../linear-regression.h"
 #include <iostream>
 #include <vector>
 #include <iomanip>
