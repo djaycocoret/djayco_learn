@@ -1,0 +1,3 @@
+include this in compiler command to add eigen
+
+-I/opt/homebrew/opt/eigen/include/eigen3
