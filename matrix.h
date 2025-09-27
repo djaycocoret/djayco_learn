@@ -1,16 +1,3 @@
-#ifndef RANDOM_H_
-#define RANDOM_H_
-
-#include <random>
-
-inline double randomDouble(double min, double max) {
-    static std::mt19937 rng(std::random_device{}());
-    std::uniform_real_distribution<double> dist(min, max);
-    return dist(rng);
-}
-
-#endif
-
 #ifndef MATRIX_H_
 #define MATRIX_H_
 
@@ -18,6 +5,7 @@ inline double randomDouble(double min, double max) {
 #include <string>
 #include <iostream>
 #include <cmath>
+#include "random.h"
 
 namespace djaycocoret {
     class Matrix {
