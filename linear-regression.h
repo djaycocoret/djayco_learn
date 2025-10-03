@@ -21,7 +21,7 @@ namespace djayco_learn {
             Linear_regression(double alpha, int max_iterations, int dimensions)
                 :name("Linear regression"), alpha(alpha), trained(false), max_iterations(max_iterations)
             , dimensions(dimensions + 1) {
-                    this->weight = Eigen::VectorXd::Zero(this->dimensions) * 0.01;
+                    this->weight = Eigen::VectorXd::Random(this->dimensions) * 0.01;
                 }
 
             std::string return_string() const;

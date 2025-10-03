@@ -1,15 +1,15 @@
 #ifndef LIST_H_
 #define LIST_H_
+#include <stdexcept>
 
 namespace djayco_util {
-    //change to max heap when appropriate
     class Node {
     public:
-        int distance;
+        double distance;
         bool y;
         Node* next;
 
-        Node(int distance, bool y) : distance(distance), y(y), next(nullptr) {}
+        Node(double distance, bool y) : distance(distance), y(y), next(nullptr) {}
 
         void insert(Node* ptr) {
             if (next == nullptr || ptr->distance < next->distance) {
@@ -21,22 +21,25 @@ namespace djayco_util {
         }
 
         bool classify(int k) {
-            int falses = 0;
-            Node* current = this->next;  // Use 'current' instead of 'next'
-            for (int i = 0; i < k && current != nullptr; i++) {  // Add null check
-                if (current->y == false) {
-                    falses++;
-                }
-                current = current->next;  // Use 'current' instead of 'next'
+            if (k <= 0) {
+                throw std::invalid_argument("k must be positive");
             }
-            return falses <= (k / 2);  // Use <= for proper majority voting
+            int true_count = 0;
+            int total_count = 0;
+            Node* current = this->next;
+            while (current != nullptr && total_count < k) {
+                if (current->y == true) {
+                    true_count++;
+                }
+                current = current->next;
+                total_count++;
+            }
+
+            if (total_count == 0) {
+                throw std::runtime_error("No neighbors found for classification");
+            }
+            return true_count > (total_count / 2);
         }
-
-
     };
-
-
 }
-
-
 #endif
