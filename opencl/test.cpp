@@ -3,7 +3,8 @@
 #include <OpenCL/opencl.h>
 #include "help.h"
 
-void matrix_add_opencl(int rows, int cols, int *A, int *B, int *C) {
+void matrix_add_opencl(int rows, int cols, int common_dim, int *A, int *B, int *C) {
+    //wrapper for the kernel
     cl_mem d_A, d_B, d_C;  // Device matrices
     cl_platform_id platform;
     cl_device_id device;
@@ -82,7 +83,8 @@ void matrix_add_opencl(int rows, int cols, int *A, int *B, int *C) {
         return;
     }
 
-    kernel = clCreateKernel(program, "matrix_add", &err);
+    //this is where you select which kernel to run
+    kernel = clCreateKernel(program, "matrix_mul", &err);
     if (err != CL_SUCCESS) {
         printf("Error: Failed to create kernel!\n");
         return;
@@ -118,6 +120,12 @@ void matrix_add_opencl(int rows, int cols, int *A, int *B, int *C) {
         return;
     }
 
+    err = clSetKernelArg(kernel, 5, sizeof(int), &common_dim);
+    if (err != CL_SUCCESS) {
+        printf("Error: Failed to set kernel argument 4!\n");
+        return;
+    }
+
     size_t global_work_size[2] = {static_cast<size_t>(rows), static_cast<size_t>(cols)};
     err = clEnqueueNDRangeKernel(command_queue, kernel, 2, NULL, global_work_size, NULL, 0, NULL, NULL);
     if (err != CL_SUCCESS) {
@@ -143,6 +151,7 @@ void matrix_add_opencl(int rows, int cols, int *A, int *B, int *C) {
 int main() {
     int rows = 1024;  // square matrices for now
     int cols = 1024;
+    int common_dim = 1024;
     int *A, *B, *C;
 
     A = (int *)malloc(rows * cols * sizeof(int));
@@ -154,7 +163,7 @@ int main() {
         B[i] = i * 2;
     }
 
-    matrix_add_opencl(rows, cols, A, B, C);
+    matrix_add_opencl(rows, cols, common_dim, A, B, C);
 
     for (int i = 0; i < 10; i++) {
         printf("C[%d] = %d\n", i, C[i]);
